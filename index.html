@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JANUSIA.in — Instant UPI QR</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif;
+      background: #f4f6f9;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 14px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    .brand {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #2563eb;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 21px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 18px;
+    }
+
+    .upload-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1.5px dashed #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .upload-btn:hover {
+      background: #dbeafe;
+    }
+
+    .upload-btn input {
+      display: none;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: #475569;
+      min-height: 18px;
+    }
+
+    .status.ok {
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    .status.err {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .field {
+      margin-top: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    label span {
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="number"] {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+    }
+
+    .preview {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      text-align: center;
+    }
+
+    .preview-amt {
+      font-size: 28px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+
+    .qr-box {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      min-width: 196px;
+      min-height: 196px;
+    }
+
+    .preview-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #334155;
+      word-break: break-word;
+      display: none;
+    }
+
+    .download-btn {
+      margin-top: 18px;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .download-btn:hover {
+      background: #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="brand">JANUSIA.in</div>
+    <h1>Instant UPI QR</h1>
+
+    <label class="upload-btn" for="qrFile">
+      <span>Upload QR Code</span>
+      <input id="qrFile" type="file" accept="image/*" />
+    </label>
+    <div class="status" id="statusText">QR upload karein ya neeche UPI ID likhein</div>
+
+    <div class="field">
+      <label for="upiId">UPI ID</label>
+      <input id="upiId" type="text" placeholder="example@okaxis" autocomplete="off" />
+    </div>
+
+    <div class="field">
+      <label for="amount">Amount (₹)</label>
+      <input id="amount" type="number" min="1" step="any" placeholder="400" value="400" />
+    </div>
+
+    <div class="field">
+      <label for="msg">Message <span>(Optional)</span></label>
+      <input id="msg" type="text" maxlength="70" placeholder="Optional note..." />
+    </div>
+
+    <div class="preview">
+      <div class="preview-amt" id="previewAmt">₹400</div>
+      <div class="qr-box" id="qrBox"></div>
+      <div class="preview-msg" id="previewMsg"></div>
+    </div>
+
+    <button class="download-btn" id="downloadBtn" type="button">Download QR</button>
+  </div>
+
+  <script>
+    const qrFileEl = document.getElementById("qrFile");
+    const statusTextEl = document.getElementById("statusText");
+    const upiIdEl = document.getElementById("upiId");
+    const amountEl = document.getElementById("amount");
+    const msgEl = document.getElementById("msg");
+    const qrBoxEl = document.getElementById("qrBox");
+    const previewAmtEl = document.getElementById("previewAmt");
+    const previewMsgEl = document.getElementById("previewMsg");
+    const downloadBtnEl = document.getElementById("downloadBtn");
+
+    let decodedPayeeName = "";
+    let renderTimer = null;
+
+    function formatAmountText(val) {
+      const n = parseFloat(val);
+      if (!Number.isFinite(n) || n <= 0) return "₹0";
+      const hasDec = Math.round(n * 100) % 100 !== 0;
+      return "₹" + n.toLocaleString("en-IN", {
+        minimumFractionDigits: hasDec ? 2 : 0,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function buildUpiPayload() {
+      const pa = upiIdEl.value.trim();
+      if (!pa) return "";
+
+      const n = parseFloat(amountEl.value);
+      const note = msgEl.value.trim();
+      const params = new URLSearchParams();
+      params.set("pa", pa);
+      if (decodedPayeeName) params.set("pn", decodedPayeeName);
+      if (Number.isFinite(n) && n > 0) {
+        params.set("am", n.toFixed(2));
+      }
+      params.set("cu", "INR");
+      if (note) params.set("tn", note);
+
+      return `upi://pay?${params.toString()}`;
+    }
+
+    function renderQR() {
+      previewAmtEl.textContent = formatAmountText(amountEl.value);
+
+      const note = msgEl.value.trim();
+      if (note) {
+        previewMsgEl.style.display = "block";
+        previewMsgEl.textContent = note;
+      } else {
+        previewMsgEl.style.display = "none";
+        previewMsgEl.textContent = "";
+      }
+
+      qrBoxEl.innerHTML = "";
+      const payload = buildUpiPayload();
+      if (!payload) {
+        qrBoxEl.innerHTML = '<span style="font-size:12.5px;color:#64748b;">UPI ID daalein</span>';
+        return;
+      }
+
+      new QRCode(qrBoxEl, {
+        text: payload,
+        width: 172,
+        height: 172,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function fastUpdate() {
+      clearTimeout(renderTimer);
+      renderTimer = setTimeout(renderQR, 25);
+    }
+
+    [upiIdEl, amountEl, msgEl].forEach((el) => {
+      el.addEventListener("input", fastUpdate);
+    });
+
+    qrFileEl.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxSide = 700;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = typeof jsQR === "function" ? jsQR(imgData.data, canvas.width, canvas.height) : null;
+
+          if (code && code.data) {
+            const raw = code.data.trim();
+            if (raw.toLowerCase().startsWith("upi://pay")) {
+              const q = new URLSearchParams(raw.split("?")[1] || "");
+              const pa = (q.get("pa") || "").trim();
+              const pn = (q.get("pn") || "").trim();
+              if (pa) {
+                upiIdEl.value = pa;
+                decodedPayeeName = pn;
+                statusTextEl.className = "status ok";
+                statusTextEl.textContent = "QR ready — amount set karke download karein";
+                renderQR();
+                return;
+              }
+            } else if (raw.includes("@")) {
+              upiIdEl.value = raw;
+              decodedPayeeName = "";
+              statusTextEl.className = "status ok";
+              statusTextEl.textContent = "QR ready — amount set karke download karein";
+              renderQR();
+              return;
+            }
+          }
+
+          statusTextEl.className = "status err";
+          statusTextEl.textContent = "Is QR se UPI ID nahi padhi gayi — UPI ID manually likhein";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function wrapLines(ctx, text, maxWidth) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let current = "";
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.slice(0, 2);
+    }
+
+    downloadBtnEl.addEventListener("click", () => {
+      const payload = buildUpiPayload();
+      if (!payload) {
+        statusTextEl.className = "status err";
+        statusTextEl.textContent = "Pehle QR upload karein ya UPI ID daalein";
+        upiIdEl.focus();
+        return;
+      }
+
+      const qrCanvas = qrBoxEl.querySelector("canvas");
+      const qrImg = qrBoxEl.querySelector("img");
+      const source = qrCanvas || (qrImg && qrImg.complete ? qrImg : null);
+      if (!source) return;
+
+      const out = document.createElement("canvas");
+      out.width = 760;
+      out.height = 940;
+      const ctx = out.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, out.width, out.height);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 56px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(formatAmountText(amountEl.value), 380, 125);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(190, 170, 380, 380, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.drawImage(source, 215, 195, 330, 330);
+
+      const note = msgEl.value.trim();
+      if (note) {
+        ctx.fillStyle = "#334155";
+        ctx.font = "26px Arial, sans-serif";
+        const lines = wrapLines(ctx, note, 620);
+        lines.forEach((line, idx) => {
+          ctx.fillText(line, 380, 615 + idx * 36);
+        });
+      }
+
+      // Nearly invisible subtle watermark for JANUSIA.in
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.045)";
+      ctx.font = "bold 22px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("JANUSIA.in", 380, 885);
+      ctx.restore();
+
+      const link = document.createElement("a");
+      const amtNum = parseFloat(amountEl.value) || 0;
+      link.download = `qr-${amtNum || "pay"}.png`;
+      link.href = out.toDataURL("image/png");
+      link.click();
+    });
+
+    renderQR();
+  </script>
+</body>
+</html>
