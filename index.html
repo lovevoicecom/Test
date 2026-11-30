@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JANUSIA.in — Instant UPI QR</title>
+  <title>Janusia QR Maker</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <style>
@@ -15,7 +15,7 @@
 
     body {
       font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif;
-      background: #f4f6f9;
+      background: #f3f5f8;
       color: #0f172a;
       min-height: 100vh;
       display: flex;
@@ -26,27 +26,24 @@
 
     .app {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 24px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
     }
 
-    .brand {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      color: #2563eb;
-      margin-bottom: 4px;
-    }
-
-    h1 {
-      font-size: 21px;
-      font-weight: 800;
+    .brand-top {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
       color: #0f172a;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+    }
+
+    .brand-top span {
+      color: #2563eb;
     }
 
     .upload-btn {
@@ -55,12 +52,12 @@
       justify-content: center;
       gap: 8px;
       width: 100%;
-      padding: 14px;
+      padding: 13px 14px;
       border-radius: 12px;
       border: 1.5px dashed #2563eb;
       background: #eff6ff;
       color: #1d4ed8;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s ease;
@@ -75,10 +72,10 @@
     }
 
     .status {
-      margin-top: 8px;
-      font-size: 12.5px;
+      margin-top: 7px;
+      font-size: 12px;
       color: #475569;
-      min-height: 18px;
+      min-height: 17px;
     }
 
     .status.ok {
@@ -92,18 +89,18 @@
     }
 
     .field {
-      margin-top: 14px;
+      margin-top: 13px;
     }
 
-    label {
+    label.field-label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #334155;
       margin-bottom: 6px;
     }
 
-    label span {
+    label.field-label span {
       font-weight: 500;
       color: #64748b;
     }
@@ -111,7 +108,7 @@
     input[type="text"],
     input[type="number"] {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-radius: 12px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
@@ -130,20 +127,44 @@
       border-color: #2563eb;
     }
 
+    .check-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
     .preview {
       margin-top: 18px;
       padding: 18px;
-      border-radius: 16px;
+      border-radius: 18px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       text-align: center;
     }
 
     .preview-amt {
-      font-size: 28px;
+      font-size: 29px;
       font-weight: 900;
       color: #0f172a;
       margin-bottom: 12px;
+      display: none;
+    }
+
+    .preview-amt.visible {
+      display: block;
     }
 
     .qr-box {
@@ -159,12 +180,45 @@
     }
 
     .preview-msg {
-      margin-top: 10px;
+      margin-top: 11px;
       font-size: 13px;
       color: #334155;
       word-break: break-word;
       display: none;
     }
+
+    .app-logos {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .app-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-phonepe { background: #5f259f; }
+    .dot-paytm { background: #00baf2; }
+    .dot-navi { background: #00b87c; }
+    .dot-gpay { background: #2563eb; }
 
     .download-btn {
       margin-top: 18px;
@@ -187,8 +241,7 @@
 </head>
 <body>
   <div class="app">
-    <div class="brand">JANUSIA.in</div>
-    <h1>Instant UPI QR</h1>
+    <div class="brand-top">Janusia <span>QR Maker</span></div>
 
     <label class="upload-btn" for="qrFile">
       <span>Upload QR Code</span>
@@ -197,24 +250,35 @@
     <div class="status" id="statusText">QR upload karein ya neeche UPI ID likhein</div>
 
     <div class="field">
-      <label for="upiId">UPI ID</label>
+      <label class="field-label" for="upiId">UPI ID</label>
       <input id="upiId" type="text" placeholder="example@okaxis" autocomplete="off" />
     </div>
 
     <div class="field">
-      <label for="amount">Amount (₹)</label>
+      <label class="field-label" for="amount">Amount (₹)</label>
       <input id="amount" type="number" min="1" step="any" placeholder="400" value="400" />
+      <label class="check-row" for="showPriceCheck">
+        <input id="showPriceCheck" type="checkbox" checked />
+        <span>QR card par price show karein</span>
+      </label>
     </div>
 
     <div class="field">
-      <label for="msg">Message <span>(Optional)</span></label>
+      <label class="field-label" for="msg">Message <span>(Optional)</span></label>
       <input id="msg" type="text" maxlength="70" placeholder="Optional note..." />
     </div>
 
     <div class="preview">
-      <div class="preview-amt" id="previewAmt">₹400</div>
+      <div class="preview-amt visible" id="previewAmt">₹400</div>
       <div class="qr-box" id="qrBox"></div>
       <div class="preview-msg" id="previewMsg"></div>
+
+      <div class="app-logos" aria-label="Supported UPI Apps">
+        <span class="app-badge"><span class="dot dot-phonepe"></span>PhonePe</span>
+        <span class="app-badge"><span class="dot dot-paytm"></span>Paytm</span>
+        <span class="app-badge"><span class="dot dot-navi"></span>Navi</span>
+        <span class="app-badge"><span class="dot dot-gpay"></span>GPay</span>
+      </div>
     </div>
 
     <button class="download-btn" id="downloadBtn" type="button">Download QR</button>
@@ -225,6 +289,7 @@
     const statusTextEl = document.getElementById("statusText");
     const upiIdEl = document.getElementById("upiId");
     const amountEl = document.getElementById("amount");
+    const showPriceCheckEl = document.getElementById("showPriceCheck");
     const msgEl = document.getElementById("msg");
     const qrBoxEl = document.getElementById("qrBox");
     const previewAmtEl = document.getElementById("previewAmt");
@@ -263,7 +328,9 @@
     }
 
     function renderQR() {
+      const showPrice = showPriceCheckEl.checked;
       previewAmtEl.textContent = formatAmountText(amountEl.value);
+      previewAmtEl.classList.toggle("visible", showPrice);
 
       const note = msgEl.value.trim();
       if (note) {
@@ -291,11 +358,12 @@
 
     function fastUpdate() {
       clearTimeout(renderTimer);
-      renderTimer = setTimeout(renderQR, 25);
+      renderTimer = setTimeout(renderQR, 20);
     }
 
-    [upiIdEl, amountEl, msgEl].forEach((el) => {
+    [upiIdEl, amountEl, msgEl, showPriceCheckEl].forEach((el) => {
       el.addEventListener("input", fastUpdate);
+      el.addEventListener("change", fastUpdate);
     });
 
     qrFileEl.addEventListener("change", (e) => {
@@ -327,7 +395,7 @@
                 upiIdEl.value = pa;
                 decodedPayeeName = pn;
                 statusTextEl.className = "status ok";
-                statusTextEl.textContent = "QR ready — amount set karke download karein";
+                statusTextEl.textContent = "QR ready — download karein";
                 renderQR();
                 return;
               }
@@ -335,7 +403,7 @@
               upiIdEl.value = raw;
               decodedPayeeName = "";
               statusTextEl.className = "status ok";
-              statusTextEl.textContent = "QR ready — amount set karke download karein";
+              statusTextEl.textContent = "QR ready — download karein";
               renderQR();
               return;
             }
@@ -366,6 +434,45 @@
       return lines.slice(0, 2);
     }
 
+    function drawLogoPills(ctx, centerX, y) {
+      const items = [
+        { name: "PhonePe", color: "#5f259f", width: 146 },
+        { name: "Paytm", color: "#00baf2", width: 122 },
+        { name: "Navi", color: "#00b87c", width: 112 },
+        { name: "GPay", color: "#2563eb", width: 114 }
+      ];
+      const gap = 14;
+      const totalW = items.reduce((sum, it) => sum + it.width, 0) + gap * (items.length - 1);
+      let curX = centerX - totalW / 2;
+
+      ctx.save();
+      ctx.font = "bold 20px Arial, sans-serif";
+      ctx.textBaseline = "middle";
+
+      items.forEach((it) => {
+        ctx.fillStyle = "#f8fafc";
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(curX, y - 21, it.width, 42, 21);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = it.color;
+        ctx.beginPath();
+        ctx.arc(curX + 22, y, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#334155";
+        ctx.textAlign = "left";
+        ctx.fillText(it.name, curX + 36, y + 1);
+
+        curX += it.width + gap;
+      });
+
+      ctx.restore();
+    }
+
     downloadBtnEl.addEventListener("click", () => {
       const payload = buildUpiPayload();
       if (!payload) {
@@ -380,50 +487,63 @@
       const source = qrCanvas || (qrImg && qrImg.complete ? qrImg : null);
       if (!source) return;
 
+      const showPrice = showPriceCheckEl.checked;
+
       const out = document.createElement("canvas");
       out.width = 760;
-      out.height = 940;
+      out.height = 960;
       const ctx = out.getContext("2d");
 
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, out.width, out.height);
 
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 56px Arial, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(formatAmountText(amountEl.value), 380, 125);
+      let qrTopY = 175;
+
+      if (showPrice) {
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 58px Arial, sans-serif";
+        ctx.fillText(formatAmountText(amountEl.value), 380, 125);
+        qrTopY = 175;
+      } else {
+        qrTopY = 115;
+      }
 
       ctx.fillStyle = "#f8fafc";
       ctx.strokeStyle = "#e2e8f0";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(190, 170, 380, 380, 28);
+      ctx.roundRect(190, qrTopY, 380, 380, 28);
       ctx.fill();
       ctx.stroke();
 
-      ctx.drawImage(source, 215, 195, 330, 330);
+      ctx.drawImage(source, 215, qrTopY + 25, 330, 330);
 
+      let afterQrY = qrTopY + 435;
       const note = msgEl.value.trim();
       if (note) {
         ctx.fillStyle = "#334155";
         ctx.font = "26px Arial, sans-serif";
         const lines = wrapLines(ctx, note, 620);
         lines.forEach((line, idx) => {
-          ctx.fillText(line, 380, 615 + idx * 36);
+          ctx.fillText(line, 380, afterQrY + idx * 36);
         });
+        afterQrY += lines.length * 36 + 22;
       }
 
-      // Nearly invisible subtle watermark for JANUSIA.in
+      drawLogoPills(ctx, 380, Math.min(afterQrY + 24, 790));
+
+      // Subtle nearly-invisible watermark
       ctx.save();
       ctx.fillStyle = "rgba(15, 23, 42, 0.045)";
       ctx.font = "bold 22px Arial, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("JANUSIA.in", 380, 885);
+      ctx.fillText("Janusia QR Maker", 380, 905);
       ctx.restore();
 
       const link = document.createElement("a");
       const amtNum = parseFloat(amountEl.value) || 0;
-      link.download = `qr-${amtNum || "pay"}.png`;
+      link.download = showPrice ? `janusia-qr-${amtNum || "pay"}.png` : `janusia-qr.png`;
       link.href = out.toDataURL("image/png");
       link.click();
     });
